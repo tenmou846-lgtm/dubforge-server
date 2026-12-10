@@ -1,0 +1,30 @@
+name: Unpack Server Files
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ai-video-dub-studio.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit folders
+        run: |
+          if [ ! -f ai-video-dub-studio.zip ]; then
+            echo "ai-video-dub-studio.zip not found"
+            exit 0
+          fi
+          unzip -o ai-video-dub-studio.zip
+          cp -r ai-video-dub-studio/. .
+          rm -rf ai-video-dub-studio ai-video-dub-studio.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack backend and frontend folders"
+          git push
